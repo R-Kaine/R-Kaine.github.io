@@ -482,7 +482,7 @@ footer.site a{color:var(--purple-mid);font-weight:600}
     <li><strong>Binder size</strong> — also per device, under the binder itself.</li>
     <li><strong>Text box opacity</strong> — 0% to 100%. Text boxes are black in dark mode and white in light mode.</li>
     <li><strong>Default view</strong> — View or Edit, for when the app opens.</li>
-    <li><strong>Library &amp; sync</strong> — device name, where your library lives, sync status (also shown in the top-right pill: Synced / Sync pending / Needs permission / Conflict), Sync now, and choosing or changing your sync folder <em>where your browser offers folder picking</em> (Chrome/Edge desktop and Chrome Android 132+; not Brave Android, Safari/iOS, or Firefox). See <a href="#sync" data-nav="sync">Shared folders</a>.</li>
+    <li><strong>Library &amp; sync</strong> — device name, where your library lives, sync status (also shown in the top-right pill: Synced / Sync pending / Needs permission / Conflict — tap the pill and it acts: grant permission, write now, force a check, or reopen conflict review; the small chevron beside it opens Settings), Sync now, and choosing or changing your sync folder <em>where your browser offers folder picking</em> (Chrome/Edge desktop and Chrome Android 132+; not Brave Android, Safari/iOS, or Firefox). See <a href="#sync" data-nav="sync">Shared folders</a>.</li>
     <li><strong>Install Showfolio</strong> — the install button where your browser offers one, or Add to Home Screen instructions where it doesn't. See <a href="#installing" data-nav="installing">Installing Showfolio</a>.</li>
   </ul>
   <p>Most settings are shared across your devices. Menu size and Binder size are per device, on purpose — a size that looks right on a laptop can look huge on a phone.</p>
@@ -504,7 +504,8 @@ footer.site a{color:var(--purple-mid);font-weight:600}
       <tr><td>Hold a card up</td><td>Single-page view &gt; swipe the card out</td></tr>
       <tr><td>Close a binder</td><td>Double-tap the inside front cover or back cover</td></tr>
       <tr><td>Put it back on the shelf</td><td>Swipe up on the closed front cover</td></tr>
-      <tr><td>Reorder the shelf</td><td>Drag a spine, or Move left / Move right</td></tr>
+      <tr><td>Reorder the shelf</td><td>Drag a spine, or Move left / Move right (the order syncs to your other devices)</td></tr>
+      <tr><td>Sync right now</td><td>Tap the status pill, top-right — it grants permission, writes, checks, or reopens conflict review, depending on its state</td></tr>
     </tbody>
   </table></div>
 
@@ -554,6 +555,7 @@ footer.site a{color:var(--purple-mid);font-weight:600}
   </ol>
   <p>If a binder with the same name already exists, the import comes in as a renamed copy. If you're importing an updated version of a binder you already have, you'll be asked whether to keep both or replace the old one — nothing is silently overwritten.</p>
   <p>Older <code>.showfolio</code> files import fine. Cards from before finishes were tracked come in as normal finish.</p>
+  <p>Manual import is additive: importing a shared binder or a backup file <strong>never deletes</strong> binders already on this device. Deletions only travel through folder sync (see <a href="#sync" data-nav="sync">Shared folders</a>).</p>
 
   <h2>Whole-library backup</h2>
   <p>Exporting one binder is for sharing or moving that binder. For a backup of everything, use <strong>Settings &gt; Library &amp; sync &gt; Export whole library</strong>. Save that file somewhere safe, and do it again before any big change — for example weekly, or before rearranging a lot of binders.</p>
@@ -624,17 +626,38 @@ footer.site a{color:var(--purple-mid);font-weight:600}
   <p>The sync status in Library &amp; sync tells you whether the folder is connected and when Showfolio last read or wrote it. It cannot tell you whether Drive, Dropbox, or your sync app has finished carrying the folder — check that in the sync app itself.</p>
 
   <h2>Automatic sync</h2>
-  <p>Automatic sync shipped on 15 December 2026. With a sync folder connected, you no longer have to remember to sync:</p>
+  <p>Automatic sync shipped on 15 December 2026, and the sync rework shipped on 16 December 2026 (cache v14). With a sync folder connected, you no longer have to remember to sync:</p>
   <ul>
     <li><strong>After you edit,</strong> Showfolio writes your library to the sync folder automatically, about <strong>4 seconds after your edits settle</strong>. Your sync service or app then carries that folder to your other devices as usual.</li>
-    <li><strong>When you open Showfolio, or come back to it,</strong> it silently checks the folder. If the folder copy is newer and this device has <strong>no unsynced changes</strong>, it imports the newer copy automatically.</li>
-    <li><strong>If both sides changed</strong> — this device has unsynced edits and the folder copy is newer — nothing is overwritten. Showfolio shows the conflict review screen and you choose <strong>Keep New</strong> or <strong>Keep Old</strong>.</li>
+    <li><strong>When you open Showfolio, or come back to it,</strong> it silently checks the folder and merges what it finds, binder by binder (see below).</li>
+    <li><strong>Shelf order syncs too</strong> — rearrange binders on one device and the other device's shelf follows.</li>
   </ul>
-  <p>The <strong>sync status pill in the top-right</strong> tells you where things stand: <strong>Synced</strong>, <strong>Sync pending</strong> (edits waiting to be written), <strong>Needs permission</strong>, or <strong>Conflict</strong>.</p>
-  <p><strong>Sync now</strong> is still there as a manual override — and it's the only path that can prompt for folder permission. Browsers can drop that permission after a new session, a restart, an update, or a long gap; automatic sync can't re-ask without a tap. If that happens the pill shows <strong>Needs permission</strong>: tap <strong>Sync now</strong> once to re-allow the folder, and automatic sync carries on from there.</p>
 
-  <h2>Conflicts</h2>
-  <p>Conflicts are <strong>never silently overwritten</strong>. If both sides changed — you edited on this device and a newer copy arrived in the folder before those edits synced — Showfolio shows a <strong>review screen</strong> and the status pill shows <strong>Conflict</strong>: you see what differs and choose <strong>Keep New</strong> or <strong>Keep Old</strong>. Nothing is replaced until you decide. To avoid conflicts, let one device finish syncing (pill back to <strong>Synced</strong>) before editing the same binder on another.</p>
+  <h3>The status pill does something now</h3>
+  <p>The <strong>sync status pill in the top-right</strong> tells you where things stand — <strong>Synced</strong>, <strong>Sync pending</strong> (edits waiting to be written), <strong>Needs permission</strong>, or <strong>Conflict</strong> — and tapping it acts on that state:</p>
+  <ul>
+    <li><strong>Needs permission</strong> — tap the pill to re-allow the folder and sync, in one go.</li>
+    <li><strong>Sync pending</strong> — tap the pill to write your edits to the folder now, instead of waiting.</li>
+    <li><strong>Synced</strong> — tap the pill to force a check of the folder right now.</li>
+    <li><strong>Conflict</strong> — tap the pill to reopen the conflict review.</li>
+  </ul>
+  <p>The <strong>small chevron</strong> beside the pill opens Settings. <strong>Sync now</strong> in Settings &gt; Library &amp; sync is still there as a manual override. Automatic sync itself never prompts for folder permission — only a tap (the pill, or Sync now) can.</p>
+  <p><strong>On Android Chrome</strong> there is no persistent folder permission, so expect <strong>one re-allow tap each time you relaunch or refresh the app</strong>: the pill shows <strong>Needs permission</strong>, you tap it once, and sync carries on for that session. Pull-to-refresh is disabled inside the app, so an accidental swipe won't reload the page and cost you the grant.</p>
+
+  <h2>How merging works: binder by binder</h2>
+  <p>Sync compares each binder separately, so most changes just happen:</p>
+  <ul>
+    <li><strong>Unchanged binders never prompt.</strong> If a binder is identical on both sides, it's left alone — no Keep New / Keep Old question for binders you didn't touch.</li>
+    <li><strong>Changed on one side only?</strong> That change is taken automatically, whichever device made it.</li>
+    <li><strong>Deletions propagate.</strong> Delete a binder on one device and it is deleted on your other devices when they sync.</li>
+    <li><strong>Changed on both sides?</strong> Only then are you asked, and only about that binder: choose <strong>Keep New</strong> or <strong>Keep Old</strong>. That includes the awkward case where a binder was <strong>deleted on one device and edited on the other</strong> before syncing — Showfolio asks whether to keep the edited binder or delete it, rather than guessing.</li>
+  </ul>
+  <p>Conflicts are <strong>never silently overwritten</strong>: nothing is replaced until you decide. To avoid them, let one device finish syncing (pill back to <strong>Synced</strong>) before editing the same binder on another. Manual import is different — importing a shared binder or a backup file <strong>never deletes</strong> anything; deletions only travel through folder sync.</p>
+
+  <div class="callout warn"><span class="c-label">Updating to the sync rework</span>
+    <p><strong>Update Showfolio on every device.</strong> Library files written by the new sync (cache v14, 16 December 2026) cannot be read by older builds, so a device still on an old version can't sync with the rest until it updates — open it online once and let it pick up the new version.</p>
+    <p>One quirk on the first sync after updating: a binder you deleted <em>before</em> this update may reappear once, because older sync never recorded the deletion. Delete it again and the deletion will propagate properly from then on.</p>
+  </div>
 
   <h2>Google Drive</h2>
   <div class="platform"><h3><span class="plat-dot"></span>On PC</h3>
@@ -695,7 +718,7 @@ footer.site a{color:var(--purple-mid);font-weight:600}
   <ul>
     <li><strong>Change folder:</strong> Settings &gt; Library &amp; sync &gt; Change sync folder, and pick the new folder.</li>
     <li><strong>Disconnect:</strong> Settings &gt; Library &amp; sync &gt; Disconnect. Your binders stay on the device — disconnecting doesn't delete them — but they will no longer sync. Export a backup before you disconnect, just in case.</li>
-    <li><strong>Needs permission:</strong> your browser may drop folder permission after a new session, a restart, an update, or a long gap. Automatic sync can't re-ask without a tap, so the status pill shows <strong>Needs permission</strong> — tap <strong>Sync now</strong> once (the only path that can prompt) to re-allow the folder, and automatic sync carries on.</li>
+    <li><strong>Needs permission:</strong> your browser may drop folder permission after a new session, a restart, an update, or a long gap — on Android Chrome, expect this once per app relaunch or refresh, since Android has no persistent folder permission. Automatic sync can't re-ask without a tap, so tap the <strong>Needs permission</strong> pill itself (or <strong>Sync now</strong>) once to re-allow the folder and sync, and automatic sync carries on.</li>
   </ul>
 
   <nav class="pager"><a href="#export-import" data-nav="export-import"><span class="pg-label">Previous</span><span class="pg-title">← Export / Import</span></a><a class="next" href="#ios-mac" data-nav="ios-mac"><span class="pg-label">Next</span><span class="pg-title">iOS and Mac →</span></a></nav>
@@ -748,9 +771,9 @@ footer.site a{color:var(--purple-mid);font-weight:600}
   <h3>Step-by-step: iCloud Drive with a Mac as the hub</h3>
   <ol class="steps">
     <li><strong>Make the folder.</strong> On your Mac, in Finder, go to <strong>iCloud Drive</strong> and make a folder called <code>Showfolio</code>. Wait for it to appear on your iPhone in the Files app under iCloud Drive.</li>
-    <li><strong>Point the Mac at it.</strong> On the Mac, open Showfolio, go to <strong>Settings &gt; Library &amp; sync</strong>, and point the library at the iCloud Drive <code>Showfolio</code> folder. Tap <strong>Sync now</strong> once to connect and allow permission; after that the Mac syncs to and from the folder automatically, and Sync now is only a manual override (or the one tap that re-allows permission if the pill shows <strong>Needs permission</strong>).</li>
+    <li><strong>Point the Mac at it.</strong> On the Mac, open Showfolio, go to <strong>Settings &gt; Library &amp; sync</strong>, and point the library at the iCloud Drive <code>Showfolio</code> folder. Tap <strong>Sync now</strong> once to connect and allow permission; after that the Mac syncs to and from the folder automatically. Sync now is only a manual override — and if the pill shows <strong>Needs permission</strong>, tapping the pill itself re-allows the folder and syncs.</li>
     <li><strong>iPhone and iPad: export and import manually.</strong> When you want a binder on your iPhone, export it from the Mac into the iCloud Drive <code>Showfolio</code> folder, then import it on the iPhone from Files. When you make a binder on the iPhone, export it into the same folder, then import it on the Mac.</li>
-    <li><strong>Do your main editing on the Mac.</strong> The Mac syncs through its folder; the iPhone doesn't. Editing the same binder on both devices before the folder catches up is how conflicts happen — and conflicts are never silently overwritten; Showfolio shows a review screen and you choose Keep New or Keep Old.</li>
+    <li><strong>Do your main editing on the Mac.</strong> The Mac syncs through its folder; the iPhone doesn't. Editing the same binder on both devices before the folder catches up is how conflicts happen — and conflicts are never silently overwritten. Sync merges binder by binder: unchanged binders never prompt, deletions propagate, and only a binder changed on both sides (including deleted on one side and edited on the other) asks you to choose Keep New or Keep Old. Manual import, by contrast, never deletes anything.</li>
     <li><strong>Back up the whole library.</strong> Regularly — for example weekly, or before a big change — export a whole-library backup from the Mac into the iCloud Drive <code>Showfolio</code> folder, so there's always a recent copy in iCloud.</li>
   </ol>
   <h3>iCloud without a Mac</h3>
@@ -795,11 +818,12 @@ footer.site a{color:var(--purple-mid);font-weight:600}
   <details class="faq-item"><summary>Binders aren't showing up on another device</summary><div class="faq-body">
     <ul>
       <li>Check both devices are pointed at the <strong>same</strong> folder (each device's local copy of it), in <strong>Settings &gt; Library &amp; sync</strong>.</li>
-      <li>Check the <strong>sync status pill in the top-right</strong>: <strong>Synced</strong> means this device and its folder agree, <strong>Sync pending</strong> means edits are about to be written, <strong>Conflict</strong> means both sides changed and the review screen needs your Keep New / Keep Old choice, and <strong>Needs permission</strong> means the browser dropped folder permission (new session, restart, update, or long gap) — tap <strong>Sync now</strong> once to re-allow it. With a folder connected, Showfolio writes edits automatically about 4 seconds after they settle and silently checks the folder on open/return, importing a newer copy only if this device has no unsynced changes; Sync now is the manual override.</li>
+      <li>Check — and tap — the <strong>sync status pill in the top-right</strong>: it acts on its state. <strong>Needs permission</strong> (the browser dropped folder permission; on Android Chrome expect this once per app relaunch or refresh, as Android has no persistent folder permission) — tap the pill to re-allow and sync. <strong>Sync pending</strong> — tap to write edits now. <strong>Synced</strong> — tap to force a check. <strong>Conflict</strong> — tap to reopen the review. The small chevron beside the pill opens Settings. Pull-to-refresh is disabled in the app, so a swipe won't reload it and drop the grant. With a folder connected, Showfolio also writes edits automatically about 4 seconds after they settle and silently checks the folder on open/return; Sync now in Settings is the manual override.</li>
       <li>Make sure something is actually carrying the folder. Showfolio has no Google Drive/Dropbox sign-in — the chain is Showfolio → local folder → sync service/app → other device. On Android, the Drive and Dropbox apps do <strong>not</strong> two-way sync a local folder; you need FolderSync/Autosync, Syncthing-Fork, or MEGA, or it's manual export/import.</li>
       <li>Check the browser can pick folders: Chrome/Edge desktop and Chrome Android (132+) yes; Brave desktop only behind <code>brave://flags/#file-system-access-api</code>; Brave Android, Safari/iOS, and Firefox no.</li>
       <li>On PC with Drive, point Showfolio at a dedicated <code>Showfolio</code> folder inside mounted Drive (not the whole Drive), made available offline.</li>
-      <li>If you edited the same binder on two devices before the folder caught up, conflicts are never silently overwritten — Showfolio shows a review screen and you choose Keep New or Keep Old. See <a href="#sync" data-nav="sync">Shared folders</a>.</li>
+      <li>Sync merges binder by binder: unchanged binders never prompt, a change made on one side only is taken automatically, deletions propagate to your other devices, and shelf order syncs. Only a binder changed on <strong>both</strong> sides — including deleted on one device and edited on the other — asks Keep New / Keep Old, and conflicts are never silently overwritten. Manual import of a shared or backup file never deletes anything. See <a href="#sync" data-nav="sync">Shared folders</a>.</li>
+      <li><strong>Just updated?</strong> Library files written by the 16 December 2026 sync rework (cache v14) can't be read by older builds, so update Showfolio on <strong>every</strong> device (open it online once). And a binder deleted before that update may reappear once on the first sync — delete it again and the deletion will propagate.</li>
       <li>On iPhone or iPad there's no folder picker at all. Move binders by manual export and import instead. See <a href="#ios-mac" data-nav="ios-mac">iOS and Mac</a>.</li>
     </ul>
   </div></details>
